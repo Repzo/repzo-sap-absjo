@@ -7,6 +7,7 @@ import {
   _delete,
   set_error,
   getUniqueConcatenatedValues,
+  line_total_after_deduction,
 } from "../util.js";
 import { Service } from "repzo/src/types";
 import { v4 as uuid } from "uuid";
@@ -285,8 +286,7 @@ export const create_invoice = async (event: EVENT, options: Config) => {
         TaxCode: repzo_tax.integration_meta.TaxCode,
         UnitPrice: (item.price * repzo_measureunit.factor) / 1000,
         DiscountPerc: "0", // ??
-        //@ts-ignore
-        LineTotal: item.total_before_tax / 1000,
+        LineTotal: line_total_after_deduction(item),
         UomCode: repzo_measureunit.integration_meta.ALTUOMID,
         Brand: repzo_product.integration_meta?.BRAND, // "B1", // ??
         Department:
@@ -321,7 +321,7 @@ export const create_invoice = async (event: EVENT, options: Config) => {
         repzo_invoice.delivery_date &&
         moment(repzo_invoice.delivery_date, "YYYY-MM-DD").format("YYYYMMDD"),
       ClientCode: repzo_client.client_code,
-      DiscountPerc: "0",
+      DiscountPerc: "0", // the document discount is already inside each LineTotal
       Note: repzo_invoice.comment,
       WarehouseCode: WarehouseCode || repzo_warehouse.code,
       LinesDetails: items,

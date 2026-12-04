@@ -1,6 +1,12 @@
 import Repzo from "repzo";
 import { EVENT, Config } from "../types";
-import { _fetch, _create, _update, _delete } from "../util.js";
+import {
+  _fetch,
+  _create,
+  _update,
+  _delete,
+  line_total_after_deduction,
+} from "../util.js";
 import { Service } from "repzo/src/types";
 import { v4 as uuid } from "uuid";
 import moment from "moment-timezone";
@@ -197,8 +203,7 @@ export const create_return_invoice = async (event: EVENT, options: Config) => {
         TaxCode: repzo_tax.integration_meta.TaxCode,
         UnitPrice: (item.price * repzo_measureunit.factor) / 1000,
         DiscountPerc: "0",
-        //@ts-ignore
-        LineTotal: (-1 * item.total_before_tax) / 1000,
+        LineTotal: -1 * line_total_after_deduction(item),
         UomCode: repzo_measureunit.integration_meta.ALTUOMID,
         Brand: repzo_product.integration_meta?.BRAND, // "B1",
         Department:
@@ -230,7 +235,7 @@ export const create_return_invoice = async (event: EVENT, options: Config) => {
         "YYYYMMDD"
       ),
       ClientCode: repzo_client.client_code,
-      DiscountPerc: "0",
+      DiscountPerc: "0", // the document discount is already inside each LineTotal
       Note: repzo_invoice.comment,
       WarehouseCode: WarehouseCode || repzo_warehouse.code,
       LinesDetails: return_items,
