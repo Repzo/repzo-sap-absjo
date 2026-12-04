@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- [actions/create_invoice, actions/create_proforma, actions/create_return_invoice] send `LineTotal` net of the document discount (cart deduction, ratio or fixed amount): `total_before_tax` minus the line's `deductionBeforeTax`, through the new `line_total_after_deduction` util. Invoices, sales orders and returns that carry a document discount were booked in SAP at their pre-discount amount and tax. Header and line `DiscountPerc` stay "0": the discount is inside `LineTotal` @mkhamis
 - [commands/measureunit] add `Pcs` and `Lit` as fallback base-unit codes (appended last) so products whose SAP UoM codes are not in the standard list (e.g. balkan) can resolve a base unit instead of failing with "Could not found the base_unit" / "factor: 0" @mkhamis
 - [commands/product] when the default measure-unit name match fails, fall back to matching by SAP UoM id (`DEFAULTSALEUOMID` === `integration_meta.ALTUOMID`); handles tenants where `/Items` DEFAULTITEMUOM labels (e.g. "Pieces"/"Carton") differ from `/Uom` ALTUOMCODE (e.g. "Pcs"/"Ctn"). Name match stays primary so existing tenants are unaffected @mkhamis
 

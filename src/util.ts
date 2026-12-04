@@ -280,3 +280,28 @@ export const getUniqueConcatenatedValues = function (
   );
   return [...uniqueValues].join(delimiter);
 };
+
+/**
+ * Net amount (before tax) of one document line, as SAP has to book it.
+ *
+ * Repzo keeps two kinds of discount apart on every line:
+ *  - line discounts (promotions, price overrides) are inside `total_before_tax`;
+ *  - the document discount (the cart deduction: a ratio and/or a fixed amount
+ *    set on the invoice, return or sales order) is not. The invoice engine
+ *    stores the line's share of it, net of tax, in `deductionBeforeTax`.
+ *
+ * SAP receives final amounts only: every `DiscountPerc` we send is "0" and SAP
+ * works out the tax from `LineTotal`. So the document discount is taken off
+ * here. Do not also send it as the header `DiscountPerc`: SAP would then
+ * discount the document twice.
+ *
+ * Both fields are in millis. On return lines both are negative.
+ */
+export const line_total_after_deduction = (item: {
+  total_before_tax?: number;
+  deductionBeforeTax?: number;
+}): number => {
+  return (
+    ((item.total_before_tax as number) - (item.deductionBeforeTax || 0)) / 1000
+  );
+};
